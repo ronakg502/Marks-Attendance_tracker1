@@ -1,5 +1,5 @@
 {
   "appId": "com.ronak.marksattendance",
   "appName": "Marks Attendance Tracker",
-  "webDir": "dist"
+  "webDir": "client/dist"
 }

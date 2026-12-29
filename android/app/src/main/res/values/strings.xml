@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Marks Attendance Tracker</string>
+    <string name="title_activity_main">Marks Attendance Tracker</string>
+    <string name="package_name">com.ronak.marksattendance</string>
+    <string name="custom_url_scheme">com.ronak.marksattendance</string>
+</resources>
