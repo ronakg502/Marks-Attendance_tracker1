@@ -60,3 +60,20 @@ DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
   AFTER INSERT ON auth.users
   FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
+
+-- 4. TIMETABLE SLOTS TABLE (recurring weekly schedule in user's timezone / IST)
+CREATE TABLE IF NOT EXISTS timetable_slots (
+  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id     UUID NOT NULL,
+  subject_id  UUID REFERENCES subjects(id) ON DELETE CASCADE,
+  day_of_week SMALLINT NOT NULL CHECK (day_of_week BETWEEN 1 AND 7), -- 1 = Mon .. 7 = Sun
+  start_time  TIME NOT NULL,
+  end_time    TIME NOT NULL,
+  slot_type   TEXT NOT NULL DEFAULT 'lecture' CHECK (slot_type IN ('lecture', 'lab', 'tutorial')),
+  room        TEXT,
+  created_at  TIMESTAMPTZ DEFAULT now(),
+  CHECK (end_time > start_time)
+);
+
+CREATE INDEX IF NOT EXISTS idx_timetable_slots_user_day
+  ON timetable_slots (user_id, day_of_week, start_time);
