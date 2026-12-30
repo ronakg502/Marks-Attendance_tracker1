@@ -26,3 +26,37 @@ CREATE TABLE IF NOT EXISTS mark_entries (
   created_at    TIMESTAMPTZ DEFAULT now(),
   UNIQUE (component_id, user_id)
 );
+
+-- 3. PROFILES TABLE (mobile number & IST notification preferences)
+CREATE TABLE IF NOT EXISTS profiles (
+  id                    UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+  phone                 TEXT,
+  timezone              TEXT NOT NULL DEFAULT 'Asia/Kolkata',
+  notify_before_mins    INTEGER NOT NULL DEFAULT 10 CHECK (notify_before_mins BETWEEN 1 AND 120),
+  notifications_enabled BOOLEAN NOT NULL DEFAULT true,
+  created_at            TIMESTAMPTZ DEFAULT now(),
+  updated_at            TIMESTAMPTZ DEFAULT now()
+);
+
+-- Auto-create profile row on Supabase Auth signup
+CREATE OR REPLACE FUNCTION public.handle_new_user()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  INSERT INTO public.profiles (id, phone)
+  VALUES (
+    NEW.id,
+    NULLIF(TRIM(NEW.raw_user_meta_data ->> 'phone'), '')
+  )
+  ON CONFLICT (id) DO NOTHING;
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
+CREATE TRIGGER on_auth_user_created
+  AFTER INSERT ON auth.users
+  FOR EACH ROW EXECUTE FUNCTION public.handle_new_user();
