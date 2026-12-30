@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import supabase from "../supabase";
 
-const API = "https://marks-attendance-tracker1.onrender.com/api";
+const API = (import.meta.env.VITE_API_URL || "https://marks-attendance-tracker1.onrender.com/api").replace(/\/+$/, "");
 
 const TABS = ["Subjects", "Attendance", "Marks", "Todo"];
 
