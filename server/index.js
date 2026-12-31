@@ -21,6 +21,7 @@ app.use("/api/marks", require("./routes/marksRoutes"));
 app.use("/api/todos", require("./routes/todoRoutes"));
 app.use("/api/mark-components", require("./routes/markComponentRoutes"));
 app.use("/api/mark-entries", require("./routes/markEntryRoutes"));
+app.use("/api/profile", require("./routes/profileRoutes"));
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`Server running on ${PORT}`));
